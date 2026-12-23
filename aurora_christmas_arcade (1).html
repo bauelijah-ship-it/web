@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>極光聖誕街機｜Aurora Christmas Arcade</title>
+<style>
+  :root {
+    --mint: #69f5d0;
+    --cyan: #62d8ff;
+    --pink: #ff78bd;
+    --gold: #ffd66b;
+    --panel: rgba(13, 20, 48, .78);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; overflow: hidden; color: #f5f7ff;
+    font-family: "Trebuchet MS", "Noto Sans TC", sans-serif;
+    background:
+      radial-gradient(ellipse at 18% 20%, rgba(70,255,210,.18), transparent 34%),
+      radial-gradient(ellipse at 80% 12%, rgba(130,90,255,.24), transparent 38%),
+      radial-gradient(ellipse at 50% 100%, rgba(27,157,190,.2), transparent 48%),
+      linear-gradient(145deg, #090d24, #111638 55%, #071b32);
+  }
+  body::before, body::after {
+    content:""; position:fixed; inset:-30%; pointer-events:none; filter:blur(55px);
+    opacity:.42; transform:rotate(-18deg);
+    background:linear-gradient(90deg, transparent 15%, rgba(61,255,207,.15) 35%, rgba(98,216,255,.12) 50%, transparent 70%);
+    animation: aurora 13s ease-in-out infinite alternate;
+  }
+  body::after { transform:rotate(22deg); animation-delay:-6s; opacity:.25; }
+  @keyframes aurora { from { translate:-7% -3%; } to { translate:8% 5%; } }
+  #stars, #gameLayer { position:fixed; inset:0; pointer-events:none; }
+#stars { z-index:0; }
+/* 遊戲層需位於內容上方，否則掉落物會被主畫面卡片遮住 */
+#gameLayer { z-index:3; }
+  .star { position:absolute; width:2px; height:2px; border-radius:50%; background:#fff; opacity:.65; animation:twinkle 2.5s infinite alternate; }
+  @keyframes twinkle { to { opacity:.15; transform:scale(.5); } }
+
+  .page { position:relative; z-index:2; width:min(1100px, 94vw); margin:0 auto; padding:24px 0 20px; }
+  header { display:flex; align-items:center; justify-content:space-between; gap:16px; }
+  .brand { letter-spacing:.16em; color:var(--mint); font-size:12px; font-weight:800; }
+  .brand strong { display:block; color:white; font-size:20px; letter-spacing:.06em; margin-top:5px; }
+  .pill { border:1px solid rgba(255,255,255,.2); background:rgba(255,255,255,.07); border-radius:99px; padding:9px 14px; font-size:12px; color:#d8e8ff; }
+  main { display:grid; grid-template-columns: 1.1fr .9fr; gap:22px; margin-top:32px; align-items:stretch; }
+  .hero, .side {
+    border:1px solid rgba(177,224,255,.2); border-radius:25px;
+    background:linear-gradient(145deg, rgba(24,35,75,.82), rgba(9,17,43,.78));
+    box-shadow:0 22px 70px rgba(0,0,0,.3), inset 0 1px rgba(255,255,255,.08);
+    backdrop-filter:blur(15px);
+  }
+  .hero { padding:clamp(22px,4vw,42px); position:relative; overflow:hidden; }
+  .hero::after { content:"✦"; position:absolute; right:9%; top:10%; color:rgba(105,245,208,.25); font-size:90px; }
+  .eyebrow { color:var(--pink); font-size:12px; font-weight:800; letter-spacing:.2em; }
+  h1 { font-size:clamp(30px,5vw,54px); line-height:1.08; margin:13px 0 10px; letter-spacing:.02em; }
+  h1 span { color:var(--mint); text-shadow:0 0 24px rgba(105,245,208,.45); }
+  .sub { color:#b8c6e8; line-height:1.7; font-size:14px; max-width:470px; }
+  .countdown { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:28px 0 24px; }
+  .timebox { text-align:center; padding:15px 6px; border-radius:16px; background:rgba(4,10,30,.58); border:1px solid rgba(255,255,255,.1); }
+  .timebox b { display:block; font-size:clamp(25px,4vw,39px); color:var(--gold); font-variant-numeric:tabular-nums; text-shadow:0 0 18px rgba(255,214,107,.24); }
+  .timebox small { color:#9eb0d7; font-size:11px; letter-spacing:.12em; }
+  .actions { display:flex; flex-wrap:wrap; gap:10px; }
+  button { cursor:pointer; border:0; border-radius:12px; padding:12px 18px; color:#07172a; font-weight:900; background:linear-gradient(100deg,var(--mint),var(--cyan)); box-shadow:0 7px 24px rgba(98,216,255,.2); transition:transform .15s, filter .15s; }
+  button:hover { transform:translateY(-2px); filter:brightness(1.08); }
+  button.secondary { color:#e6edff; background:rgba(255,255,255,.09); border:1px solid rgba(255,255,255,.16); box-shadow:none; }
+  .side { padding:25px; display:flex; flex-direction:column; }
+  .side h2 { margin:0 0 6px; font-size:20px; }
+  .muted { color:#9eafd4; font-size:12px; line-height:1.6; }
+  .scoreboard { display:flex; align-items:center; justify-content:space-between; padding:18px; margin:18px 0; border-radius:17px; background:rgba(3,9,27,.55); border:1px solid rgba(105,245,208,.18); }
+  .scoreboard small { color:#a8b8dc; display:block; font-size:11px; letter-spacing:.12em; }
+  #score { color:var(--gold); font-size:38px; font-weight:900; font-variant-numeric:tabular-nums; }
+  #status { color:var(--mint); font-size:12px; text-align:right; }
+  .legend { display:grid; gap:11px; margin-top:5px; }
+  .legend-row { display:flex; align-items:center; gap:12px; color:#dce6ff; font-size:13px; }
+  .emoji { width:34px; height:34px; display:grid; place-items:center; border-radius:10px; background:rgba(255,255,255,.08); font-size:20px; }
+  .legend-row span:last-child { margin-left:auto; color:var(--gold); font-weight:800; }
+  .tip { margin-top:auto; padding:14px; border-radius:14px; background:rgba(105,245,208,.07); border:1px solid rgba(105,245,208,.14); color:#bcefe2; font-size:12px; line-height:1.7; }
+  footer { text-align:center; color:#7283ad; font-size:11px; margin-top:20px; letter-spacing:.12em; }
+
+  .falling { position:absolute; top:-70px; z-index:1; font-size:30px; pointer-events:auto; cursor:crosshair; user-select:none; filter:drop-shadow(0 5px 10px rgba(0,0,0,.35)); animation:fall linear forwards; }
+  @keyframes fall { to { transform:translateY(calc(100vh + 110px)) rotate(360deg); } }
+  .falling.hit { animation:pop .22s ease-out forwards; pointer-events:none; }
+  @keyframes pop { to { opacity:0; transform:scale(1.8) rotate(25deg); } }
+  .toast { position:fixed; z-index:10; left:50%; top:18%; transform:translate(-50%,-10px); opacity:0; pointer-events:none; padding:10px 16px; border-radius:99px; color:#08152c; background:var(--mint); font-weight:900; box-shadow:0 8px 28px #0006; transition:.2s; }
+  .toast.show { opacity:1; transform:translate(-50%,0); }
+  @media(max-width:760px) {
+    body { overflow:auto; }
+    .page { padding-top:18px; }
+    main { grid-template-columns:1fr; margin-top:22px; }
+    .side { min-height:300px; }
+    .hero { min-height:420px; }
+    footer { padding-bottom:15px; }
+  }
+</style>
+</head>
+<body>
+<div id="stars"></div>
+<div id="gameLayer"></div>
+<div class="toast" id="toast">+10 分！</div>
+
+<div class="page">
+  <header>
+    <div class="brand">AURORA ARCADE<strong>✦ 極光聖誕街機</strong></div>
+    <div class="pill">❄ WINTER FESTIVAL · 2026</div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="eyebrow">A LITTLE CHRISTMAS MAGIC</div>
+      <h1>倒數聖誕，<br><span>接住好運！</span></h1>
+      <p class="sub">極光已經亮起，聖誕驚喜正在從天空降落。準備好用滑鼠收集祝福了嗎？</p>
+
+      <div class="countdown" aria-label="聖誕節倒數">
+        <div class="timebox"><b id="days">000</b><small>天 DAYS</small></div>
+        <div class="timebox"><b id="hours">00</b><small>時 HOURS</small></div>
+        <div class="timebox"><b id="minutes">00</b><small>分 MINS</small></div>
+        <div class="timebox"><b id="seconds">00</b><small>秒 SECS</small></div>
+      </div>
+
+      <div class="actions">
+        <button id="startBtn">▶ 開始遊戲</button>
+        <button class="secondary" id="pauseBtn">Ⅱ 暫停</button>
+        <button class="secondary" id="resetBtn">↻ 重新開始</button>
+      </div>
+    </section>
+
+    <aside class="side">
+      <h2>✨ 今日挑戰</h2>
+      <div class="muted">移動滑鼠接住掉落物品，避開危險道具！</div>
+      <div class="scoreboard">
+        <div><small>YOUR SCORE</small><div id="score">0000</div></div>
+        <div id="status">● 尚未開始</div>
+      </div>
+      <div class="legend">
+        <div class="legend-row"><span class="emoji">🔔</span><span>星光鈴鐺</span><span>+10</span></div>
+        <div class="legend-row"><span class="emoji">🛎️</span><span>銀雪鈴鐺</span><span>+20</span></div>
+        <div class="legend-row"><span class="emoji">🎁</span><span>神秘禮物</span><span>+30</span></div>
+        <div class="legend-row"><span class="emoji">💣</span><span>搗蛋炸彈</span><span>−15</span></div>
+      </div>
+      <div class="tip">💡 <b>遊戲提示</b><br>讓滑鼠游標碰到掉落物就能得分，不需要按下滑鼠。連續收集禮物，挑戰自己的最高紀錄！</div>
+    </aside>
+  </main>
+  <footer>MAKE A WISH · CATCH THE MAGIC · MERRY CHRISTMAS</footer>
+</div>
+
+<script>
+  // 星空背景
+  const stars = document.getElementById('stars');
+  for (let i = 0; i < 85; i++) {
+    const star = document.createElement('i');
+    star.className = 'star';
+    star.style.left = Math.random() * 100 + '%';
+    star.style.top = Math.random() * 100 + '%';
+    star.style.animationDelay = (Math.random() * 3) + 's';
+    stars.appendChild(star);
+  }
+
+  // 聖誕節倒數：每年 12 月 25 日
+  function updateCountdown() {
+    const now = new Date();
+    let target = new Date(now.getFullYear(), 11, 25, 0, 0, 0);
+    if (now >= target) target = new Date(now.getFullYear() + 1, 11, 25, 0, 0, 0);
+    let diff = Math.max(0, target - now);
+    const day = Math.floor(diff / 86400000); diff %= 86400000;
+    const hour = Math.floor(diff / 3600000); diff %= 3600000;
+    const minute = Math.floor(diff / 60000); diff %= 60000;
+    const second = Math.floor(diff / 1000);
+    document.getElementById('days').textContent = String(day).padStart(3, '0');
+    document.getElementById('hours').textContent = String(hour).padStart(2, '0');
+    document.getElementById('minutes').textContent = String(minute).padStart(2, '0');
+    document.getElementById('seconds').textContent = String(second).padStart(2, '0');
+  }
+  updateCountdown();
+  setInterval(updateCountdown, 1000);
+
+  // 接物遊戲
+  const layer = document.getElementById('gameLayer');
+  const scoreEl = document.getElementById('score');
+  const statusEl = document.getElementById('status');
+  const toast = document.getElementById('toast');
+  const items = [
+    { icon:'🔔', points:10 }, { icon:'🛎️', points:20 },
+    { icon:'🎁', points:30 }, { icon:'💣', points:-15 }
+  ];
+  let score = 0, playing = false, spawnTimer = null, toastTimer = null;
+
+  function showToast(message, bad=false) {
+    toast.textContent = message;
+    toast.style.background = bad ? '#ff83aa' : '#69f5d0';
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 650);
+  }
+  function updateScore() {
+    scoreEl.textContent = String(score).padStart(4, '0');
+  }
+  function spawnItem() {
+    if (!playing) return;
+    const item = items[Math.floor(Math.random() * items.length)];
+    const el = document.createElement('div');
+    el.className = 'falling';
+    el.textContent = item.icon;
+    el.dataset.points = item.points;
+    el.style.left = (3 + Math.random() * 92) + 'vw';
+    el.style.animationDuration = (4.2 + Math.random() * 3.2) + 's';
+    el.style.fontSize = (27 + Math.random() * 15) + 'px';
+    el.addEventListener('mouseenter', () => {
+      if (!playing || el.classList.contains('hit')) return;
+      const points = Number(el.dataset.points);
+      score = Math.max(0, score + points);
+      updateScore();
+      el.classList.add('hit');
+      showToast(points > 0 ? `✨ +${points} 分！` : '💥 炸彈！扣 15 分', points < 0);
+      setTimeout(() => el.remove(), 230);
+    });
+    el.addEventListener('animationend', () => el.remove());
+    layer.appendChild(el);
+  }
+  function startGame() {
+    if (playing) return;
+    clearInterval(spawnTimer);
+    playing = true;
+    statusEl.textContent = '● 遊戲進行中';
+    statusEl.style.color = '#69f5d0';
+    spawnItem();
+    spawnTimer = setInterval(spawnItem, 720);
+  }
+  function pauseGame() {
+    if (!playing) return;
+    playing = false;
+    clearInterval(spawnTimer);
+    layer.querySelectorAll('.falling').forEach(el => {
+      const style = getComputedStyle(el);
+      el.style.animationPlayState = 'paused';
+    });
+    statusEl.textContent = 'Ⅱ 已暫停';
+    statusEl.style.color = '#ffd66b';
+  }
+  function resumeGame() {
+    if (playing) return;
+    clearInterval(spawnTimer);
+    playing = true;
+    layer.querySelectorAll('.falling').forEach(el => el.style.animationPlayState = 'running');
+    statusEl.textContent = '● 遊戲進行中';
+    statusEl.style.color = '#69f5d0';
+    spawnTimer = setInterval(spawnItem, 720);
+  }
+  document.getElementById('startBtn').addEventListener('click', () => {
+    if (playing) return;
+    if (statusEl.textContent.includes('已暫停')) resumeGame();
+    else startGame();
+  });
+  document.getElementById('pauseBtn').addEventListener('click', pauseGame);
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    playing = false;
+    clearInterval(spawnTimer);
+    layer.innerHTML = '';
+    score = 0;
+    updateScore();
+    statusEl.textContent = '● 尚未開始';
+    statusEl.style.color = '#69f5d0';
+  });
+</script>
+</body>
+</html>
